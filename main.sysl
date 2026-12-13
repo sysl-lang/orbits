@@ -35,12 +35,12 @@ main(args: []string) -> Result[unit, Failure]
         "query" -> query_command(args[2..])
         _ ->
             render_orbits("orbits.png")
-            print("wrote orbits.png")
+            println("wrote orbits.png")
             Ok(())
 
 private seed_command() -> Result[unit, Failure]
     seed(open_catalog(catalog_file)?, "fixtures/horizons")?
-    print(s"seeded $catalog_file with the 11 stage-1 bodies")
+    println(s"seeded $catalog_file with the 11 stage-1 bodies")
     Ok(())
 
 private add_command(rest: []string) -> Result[unit, Failure]
@@ -57,18 +57,18 @@ private add_command(rest: []string) -> Result[unit, Failure]
         for b in chosen.view()
             insert(db, small_body_row(b, t, sun))?
         db.commit()?
-        print(s"added ${chosen.len()} small bodies")
+        println(s"added ${chosen.len()} small bodies")
     else
         val body = fetch_body(rest[0], t)?
         insert(db, body)?
-        print(s"added ${body.name}, GM ${body.gm} km^3/s^2")
+        println(s"added ${body.name}, GM ${body.gm} km^3/s^2")
     Ok(())
 end add_command
 
 private import_command(rest: []string) -> Result[unit, Failure]
     if rest.len == 0 then return Err(failure("import what? a file or URL holding an SBDB query reply"))
     val n = import_sbdb(duck.open(duck_file)?.connect()?, rest[0])?
-    print(s"imported $n small bodies into $duck_file")
+    println(s"imported $n small bodies into $duck_file")
     Ok(())
 
 /** The value after `flag` in `rest`, if it is there. */
@@ -90,12 +90,12 @@ private simulate_command(rest: []string) -> Result[unit, Failure]
     val s = system_of(bodies)?
     val con = duck.open(duck_file)?.connect()?
     val rows = record(con, s, dt, int((days / dt).round()), every, Integrator.Yoshida)?
-    print(s"recorded $rows rows of ${s.count()} bodies into $duck_file")
+    println(s"recorded $rows rows of ${s.count()} bodies into $duck_file")
 
     option(rest, "--parquet") match
         Some(file) ->
             export_parquet(con, file)?
-            print(s"wrote $file")
+            println(s"wrote $file")
         None -> ()
     Ok(())
 end simulate_command
@@ -103,14 +103,14 @@ end simulate_command
 private query_command(rest: []string) -> Result[unit, Failure]
     if rest.len == 0 then return Err(failure("query what?"))
     for row in query_text(duck.open(duck_file)?.connect()?, rest[0])?.view()
-        print(join(row.view(), ","))
+        println(join(row.view(), ","))
     Ok(())
 
 /** How far each body is from where Horizons has it, after integrating from the epoch at `dt`. */
 compare()
     val dt = 0.05
     for how in [Integrator.Leapfrog, Integrator.Yoshida, Integrator.Rk4]
-        print(s"-- ${Integrator::Image(how)}, dt = $dt d")
+        println(s"-- ${Integrator::Image(how)}, dt = $dt d")
         for d in 1..<4
             val s = horizons_system(0)
             val steps = int(((horizons_dates[d] - horizons_dates[0]) / dt).round())
@@ -119,7 +119,7 @@ compare()
             var line = s"+${horizons_dates[d] - horizons_dates[0]} d:"
             for b in 0..<s.count()
                 line = line + s" ${s.names[b]} ${(s.pos[b] - truth.pos[b]).norm()}"
-            print(line)
+            println(line)
 
 /** Yoshida steps of one day over the whole system: three force evaluations a step. */
 bench(steps: int)
@@ -128,4 +128,4 @@ bench(steps: int)
     advance(s, 1.0, steps, Integrator.Yoshida)
     val t1 = monotonic()
     val e = s.energy()
-    print(s"$steps steps in ${(t1 - t0).us} us; energy $e; earth x ${s.pos[3].x}")
+    println(s"$steps steps in ${(t1 - t0).us} us; energy $e; earth x ${s.pos[3].x}")

@@ -11,14 +11,12 @@ The Sun, the eight planets, the Moon and Pluto, from their Horizons state vector
 are system barycentres, since their GM is the planet's and its moons' together.
 
 ```
-git clone https://github.com/sysl-lang/quaternion ../quaternion
-git clone https://github.com/sysl-lang/duckdb ../duckdb
 sysl build . -o orbits --include-path duckdb=/opt/homebrew/include --link-path /opt/homebrew/lib
 sysl test . --include-path duckdb=/opt/homebrew/include --link-path /opt/homebrew/lib
 ```
 
-`quaternion` and `duckdb` are not released yet, so they are `path` dependencies on sibling
-checkouts. cairo needs `brew install cairo` (or `libcairo2-dev`), DuckDB `brew install duckdb`;
+Every dependency, `quaternion` and `duckdb` included, is a released git coordinate, so a fresh clone
+builds with no sibling checkouts. cairo needs `brew install cairo` (or `libcairo2-dev`), DuckDB `brew install duckdb`;
 DuckDB ships no `.pc` file, so every build names its directories. SQLite and libcurl are found by
 pkg-config.
 
